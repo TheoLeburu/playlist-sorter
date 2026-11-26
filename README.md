@@ -11,7 +11,7 @@ python main.py
 Login: username `user123`, password `Givemetheykey123`.
 Three wrong attempts lock the login for five minutes.
 
-Then choose **Option 1** and press Enter to load the sample file `playlists.txt`.
+Then choose **Option 11** and press Enter to load the sample file `playlists.txt`.
 
 ## How to run the automated tests
 
@@ -19,7 +19,7 @@ Then choose **Option 1** and press Enter to load the sample file `playlists.txt`
 python -m unittest -v
 ```
 
-There are 46 tests in `tests/` covering authentication, add/change/remove songs,
+There are 47 tests in `tests/` covering authentication, add/change/remove songs,
 rename/remove playlists, duplicate detection, sorting, shuffling, file load/export
 and the console menu.
 
@@ -44,25 +44,25 @@ One playlist per line. Lines starting with `#` are comments.
 Playlist name: Song | Singer | Genre; Song | Singer | Genre
 ```
 
-Exported files use the same format, so they can be loaded again with Option 1.
+Exported files use the same format, so they can be loaded again with Option 11.
 
 ## Menu
 
 | Option | Feature |
 |---|---|
-| 1 | Load playlists from a file |
-| 2 | Add a song to a playlist (offers to create a new playlist) |
-| 3 | Change song details (name, singer, genre) |
-| 4 | Rename a playlist |
-| 5 | Remove a playlist and all its songs |
-| 6 | Remove a song from a playlist |
-| 7 | Find duplicated songs and the playlists that contain them |
-| 8 | Sort playlists by name (A-Z) |
-| 9 | Sort songs in each playlist by name (A-Z) |
-| 10 | Shuffle songs in each playlist |
-| 11 | Export playlists to a text file |
-| 12 | View all playlists and songs |
-| 0 | Log out and exit |
+| 1 | Add a song to a playlist (offers to create a new playlist) |
+| 2 | Change song details (name, singer, genre) |
+| 3 | Rename a playlist |
+| 4 | Delete a playlist and all its songs |
+| 5 | Remove a song from a playlist |
+| 6 | Find duplicate songs and the playlists that contain them |
+| 7 | Sort playlists by name (A-Z) |
+| 8 | Sort songs in each playlist by name (A-Z) |
+| 9 | Shuffle songs in each playlist |
+| 10 | Export playlists to a text file |
+| 11 | Load playlists from a file |
+| 12 | Show all playlists and songs |
+| 0 | Log out |
 
 ## Design notes
 
@@ -77,7 +77,7 @@ Exported files use the same format, so they can be loaded again with Option 1.
 
 ## Known limitations
 
-- Data is only kept in memory; changes are lost unless exported (Option 11).
+- Data is only kept in memory; changes are lost unless exported (Option 10).
 - The lockout is in memory, so restarting the program clears it (the brief allows a
   message-only lock).
 - The username and password are hard-coded as the brief specifies; a real system
