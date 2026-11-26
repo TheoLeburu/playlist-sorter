@@ -1,0 +1,6 @@
+# Sample playlists for the Music Playlist Sorter.
+# Format: Playlist name: Song | Singer | Genre; Song | Singer | Genre
+Workout: Stronger | Kanye West | Hip Hop; Eye of the Tiger | Survivor | Rock; Lose Yourself | Eminem | Hip Hop; Titanium | David Guetta | EDM
+Chill Vibes: Halo | Beyonce | R&B; Sunflower | Post Malone | Pop; Location | Khalid | R&B; Blinding Lights | The Weeknd | Pop
+Amapiano Hits: Water | Tyla | Amapiano; Mnike | Tyler ICU | Amapiano; Ke Star | Focalistic | Amapiano
+Road Trip: Blinding Lights | The Weeknd | Pop; Africa | Toto | Rock; Halo | Beyonce | R&B; Bohemian Rhapsody | Queen | Rock; Africa | Toto | Rock
