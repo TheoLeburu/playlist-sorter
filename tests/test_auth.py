@@ -1,9 +1,4 @@
-"""
-Tests for user authentication (feature: login with 3-attempt / 5-minute lock).
-
-A ``FakeClock`` replaces the real clock so the five-minute lockout can be
-tested instantly by moving time forward by hand.
-"""
+# Login tests. FakeClock lets us skip ahead 5 minutes instead of waiting.
 
 import unittest
 
@@ -11,7 +6,7 @@ from playlist_sorter.auth import Authenticator, LoginResult
 
 
 class FakeClock:
-    """A controllable clock: call it to read the time, use ``advance`` to move it."""
+    """Pretend clock. Call it to get the time, advance() to move time forward."""
 
     def __init__(self, start: float = 1000.0) -> None:
         self.now = start
@@ -24,10 +19,10 @@ class FakeClock:
 
 
 class TestAuthenticator(unittest.TestCase):
-    """Checks valid login, invalid login, lockout and lock expiry."""
+    """Right login, wrong login, getting locked, and the lock running out."""
 
     def setUp(self):
-        """Create a fresh authenticator with a fake clock before every test."""
+        """New authenticator with a fake clock for each test."""
         self.clock = FakeClock()
         self.auth = Authenticator(clock=self.clock)
 
@@ -57,7 +52,7 @@ class TestAuthenticator(unittest.TestCase):
     def test_correct_password_rejected_while_locked(self):
         for _ in range(3):
             self.auth.login("user123", "bad")
-        self.clock.advance(299)  # Still 1 second of lock left.
+        self.clock.advance(299)  # 1 second still left on the lock
         self.assertIs(self.auth.login("user123", "Givemetheykey123"), LoginResult.LOCKED)
 
     def test_lock_expires_after_five_minutes(self):

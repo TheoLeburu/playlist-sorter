@@ -1,9 +1,5 @@
-"""
-Tests for the playlist operations in ``PlaylistManager`` and the models.
-
-Covers: add song, change song, rename playlist, remove playlist, remove song,
-find duplicates, sort playlists, sort songs and shuffle songs.
-"""
+# Tests for the playlist features: add, change, rename, remove,
+# duplicates, sort and shuffle.
 
 import random
 import unittest
@@ -13,7 +9,7 @@ from playlist_sorter.models import Playlist, Song
 
 
 def build_manager() -> PlaylistManager:
-    """Return a manager pre-filled with a small, known set of playlists."""
+    """Makes a manager with 3 small playlists to test on."""
     workout = Playlist("Workout", [
         Song("Stronger", "Kanye West", "Hip Hop"),
         Song("Eye of the Tiger", "Survivor", "Rock"),
@@ -21,7 +17,7 @@ def build_manager() -> PlaylistManager:
     ])
     chill = Playlist("Chill", [
         Song("Sunflower", "Post Malone", "Pop"),
-        Song("halo", "BEYONCE", "Soul"),  # Same song as in Workout, other case.
+        Song("halo", "BEYONCE", "Soul"),  # same song as in Workout, different capitals
     ])
     amapiano = Playlist("amapiano", [
         Song("Water", "Tyla", "Amapiano"),
@@ -30,7 +26,7 @@ def build_manager() -> PlaylistManager:
 
 
 class TestSong(unittest.TestCase):
-    """Validation and behaviour of the Song class."""
+    """Song checks: trimming and empty/bad values."""
 
     def test_fields_are_trimmed(self):
         song = Song("  Halo ", " Beyonce ", " R&B ")
@@ -117,7 +113,7 @@ class TestRenameAndRemovePlaylist(unittest.TestCase):
         removed = self.manager.remove_playlist("Workout")
         self.assertEqual(len(removed), 3)
         self.assertEqual([p.name for p in self.manager.playlists], ["Chill", "amapiano"])
-        # Halo now only exists once, so it is no longer a duplicate.
+        # Halo is only left in Chill now, so no duplicates
         self.assertEqual(self.manager.find_duplicates(), {})
 
     def test_remove_missing_playlist_raises(self):
@@ -196,8 +192,8 @@ class TestSortAndShuffle(unittest.TestCase):
         self.assertEqual(sorted(s.name for s in workout.songs), before)
 
     def test_shuffle_changes_order(self):
-        # A long playlist makes "same order after shuffle" practically impossible;
-        # a seeded generator makes the test repeatable.
+        # with 20 songs, getting the same order back is basically impossible.
+        # the seed makes the result the same every run
         songs = [Song(f"Song {i:02d}", "Singer", "Pop") for i in range(20)]
         manager = PlaylistManager([Playlist("Big", songs)])
         manager.shuffle_all(random.Random(42))

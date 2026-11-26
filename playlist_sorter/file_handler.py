@@ -1,21 +1,9 @@
-"""
-file_handler.py
-===============
-
-Reading playlists from, and writing playlists to, plain text files.
-
-File format (one playlist per line)::
-
-    # Lines starting with '#' are comments and blank lines are ignored.
-    Playlist Name: Song | Singer | Genre; Song 2 | Singer 2 | Genre 2
-
-* ``:``  separates the playlist name from its songs.
-* ``;``  separates one song from the next.
-* ``|``  separates the name, singer and genre of a single song.
-
-The same format is used for loading and exporting, so an exported file can be
-loaded back into the program later.
-"""
+# Loads playlists from a text file and exports them back to one.
+#
+# One playlist per line, like this:
+#   Workout: Stronger | Kanye West | Hip Hop; Halo | Beyonce | R&B
+# ':' comes after the playlist name, ';' splits songs, '|' splits name/singer/genre.
+# Lines starting with # are skipped. Export uses the same format so it can be loaded again.
 
 from __future__ import annotations
 
@@ -26,15 +14,12 @@ from .models import Playlist, Song
 
 
 class PlaylistFileError(Exception):
-    """Raised when a playlist file cannot be read or has a bad line."""
+    """Raised when a file can't be read/written or a line is wrong."""
 
 
 class PlaylistFileHandler:
-    """Converts between ``Playlist`` objects and the text file format.
-
-    All methods are class methods or static methods because the handler keeps
-    no state of its own; it is used as a namespace of related functions.
-    """
+    """Reads and writes playlist files. Doesn't store anything itself,
+    so all the methods are static/class methods."""
 
     COMMENT = "#"
     NAME_SEP = ":"
@@ -43,32 +28,19 @@ class PlaylistFileHandler:
 
     @staticmethod
     def parse_line(line: str, line_number: int = 0) -> Playlist:
-        """Turn one line of text into a ``Playlist``.
-
-        Args:
-            line:        The text of the line (without the newline).
-            line_number: Used only to make error messages more helpful.
-
-        Returns:
-            The playlist described by the line. A playlist with no songs is
-            allowed (e.g. ``"Empty List:"``).
-
-        Raises:
-            PlaylistFileError: If the line is missing the ``:`` separator or a
-                song does not have exactly three ``|``-separated fields.
-        """
+        """Turns one line of the file into a Playlist.
+        line_number is only used in the error message."""
         if PlaylistFileHandler.NAME_SEP not in line:
             raise PlaylistFileError(
                 f"Line {line_number}: expected 'Playlist name: songs...' but got {line!r}")
 
-        # partition splits on the FIRST ':' only. Playlist names may not contain
-        # ':', so any later ':' (e.g. inside a song title) is kept safely.
+        # split on the first ':' only
         name, _, songs_text = line.partition(PlaylistFileHandler.NAME_SEP)
         try:
             playlist = Playlist(name)
             for chunk in songs_text.split(PlaylistFileHandler.SONG_SEP):
                 if not chunk.strip():
-                    continue  # Allows a trailing ';' or an empty playlist.
+                    continue  # empty playlist or extra ';' at the end
                 fields = [f.strip() for f in chunk.split(PlaylistFileHandler.FIELD_SEP)]
                 if len(fields) != 3:
                     raise PlaylistFileError(
@@ -76,24 +48,14 @@ class PlaylistFileHandler:
                         f"'name | singer | genre'")
                 playlist.add_song(Song(*fields))
         except ValueError as exc:
-            # Validation errors from Song/Playlist are re-raised with context.
+            # e.g. an empty song name - add the line number to the message
             raise PlaylistFileError(f"Line {line_number}: {exc}") from exc
         return playlist
 
     @classmethod
     def load(cls, path: str) -> List[Playlist]:
-        """Read every playlist from a text file.
-
-        Args:
-            path: Location of the file to read.
-
-        Returns:
-            A list of playlists in the order they appear in the file.
-
-        Raises:
-            PlaylistFileError: If the file does not exist, cannot be read, or
-                contains an invalid line.
-        """
+        """Reads all playlists from the file at path.
+        Raises PlaylistFileError if the file is missing or has a bad line."""
         try:
             with open(path, "r", encoding="utf-8") as handle:
                 lines = handle.readlines()
@@ -110,27 +72,14 @@ class PlaylistFileHandler:
 
     @classmethod
     def format_playlist(cls, playlist: Playlist) -> str:
-        """Return one playlist as a single line of the file format."""
+        """Turns one playlist into one line of text."""
         songs = f"{cls.SONG_SEP} ".join(song.to_line() for song in playlist.songs)
         return f"{playlist.name}{cls.NAME_SEP} {songs}".rstrip()
 
     @classmethod
     def export(cls, path: str, playlists: Iterable[Playlist]) -> int:
-        """Write playlists to a text file, one playlist per line.
-
-        A short commented header explains the format so the file is easy to
-        read for a person, and it can still be loaded back by ``load``.
-
-        Args:
-            path:      Where to write the file. An existing file is replaced.
-            playlists: The playlists to save.
-
-        Returns:
-            The number of playlists written.
-
-        Raises:
-            PlaylistFileError: If the file cannot be written.
-        """
+        """Writes the playlists to a file (replaces it if it exists).
+        Adds a short header explaining the format. Returns how many were written."""
         playlists = list(playlists)
         header = [
             "# Music Playlist Sorter export",

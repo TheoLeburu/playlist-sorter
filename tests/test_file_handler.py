@@ -1,9 +1,5 @@
-"""
-Tests for loading playlists from a file and exporting them to a file.
-
-Each test works inside a temporary folder that is deleted afterwards, so the
-real ``playlists.txt`` is never touched.
-"""
+# Tests for loading and exporting files.
+# Uses a temp folder so the real playlists.txt isn't touched.
 
 import os
 import tempfile
@@ -15,7 +11,7 @@ from playlist_sorter.models import Song
 
 
 class TestFileHandler(unittest.TestCase):
-    """Load ("download") and export features."""
+    """Load and export tests."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -25,7 +21,7 @@ class TestFileHandler(unittest.TestCase):
         self.tmp.cleanup()
 
     def write(self, text: str) -> None:
-        """Helper: write text to the temporary playlist file."""
+        """Writes text into the temp file."""
         with open(self.path, "w", encoding="utf-8") as handle:
             handle.write(text)
 

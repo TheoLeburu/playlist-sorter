@@ -1,9 +1,5 @@
-"""
-End-to-end tests of the console interface.
-
-Keyboard input is replaced by a list of scripted answers and screen output is
-captured into a list, so a whole user session can be run automatically.
-"""
+# Tests the menu from start to finish. The answers list "types" for the user
+# and everything printed is saved so we can check it.
 
 import unittest
 
@@ -12,7 +8,7 @@ from playlist_sorter.manager import PlaylistManager
 
 
 def run_session(answers, manager=None):
-    """Run the app with scripted answers and return (app, all printed text)."""
+    """Runs the app with the given answers. Returns the app and what was printed."""
     inputs = iter(answers)
     printed = []
     app = ConsoleApp(manager=manager or PlaylistManager(),
@@ -23,7 +19,7 @@ def run_session(answers, manager=None):
 
 
 class TestConsole(unittest.TestCase):
-    """Login flow and menu dispatch."""
+    """Login and menu tests."""
 
     def test_login_then_add_song_then_exit(self):
         app, out = run_session([

@@ -1,1 +1,1 @@
-"""Automated tests for the Music Playlist Sorter (run: python -m unittest -v)."""
+# Tests - run with: python -m unittest -v
